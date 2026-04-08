@@ -9,7 +9,7 @@ description: 代码生成。Generate incremental, conflict-free, runnable busine
 
 ## 二、输入要求（无则拒绝执行）
 ### 必传项
-1.  current_requirement_id：当前需求ID（格式：数字/字母组合，如REQ20260310001），未提供时触发拒绝执行逻辑；
+1.  current_requirement_id：当前需求ID。**推荐示例**：`REQ-YYYYMMDD-XXX`（如 `REQ-20260310-001`）；**允许自定义**，须为合法单层目录名（非空，不含 `/`、`\`、`..` 等路径片段）。未提供（空）时触发拒绝执行逻辑；
 2.  .docs/records/${current_requirement_id}/编程规划.md：代码实现的核心唯一依据，所有代码需100%对齐其定义的开发范围、工程结构等内容；
 3.  .docs/records/${current_requirement_id}/技术方案.md：代码实现的补充参考依据，仅用于补充编程规划中未覆盖的核心逻辑；
 4.  .docs/overview/技术全景图.md：项目技术全景图，用于参考整体架构、技术选型等核心信息，确保方案与项目整体架构兼容。
@@ -22,19 +22,20 @@ description: 代码生成。Generate incremental, conflict-free, runnable busine
 
 ## 三、拒绝执行规则（触发时固定输出格式）
 ### 拒绝执行触发条件
-1.  未提供有效current_requirement_id（格式不符合要求或为空）；
+1.  未提供有效 current_requirement_id（为空，或含非法路径字符导致无法作为 `.docs/records/<id>/` 目录名）；
 2.  缺失《编程规划.md》、《编程规范.md》、《技术方案.md》、《技术全景图.md》任一文档；
 3.  强制指定生成模式为full（违反增量修改要求）；
 4.  强制要求生成测试代码（违反“仅开发、不生成测试代码”的核心要求）；
 
 ### 拒绝执行固定输出格式（不可修改，便于调用方自动化处理）
-json
+```json
 {
   "code": "400",
   "msg": "拒绝执行代码生成",
-  "reason": "[具体拒绝原因，如：未提供有效需求ID/缺失编程规范.md/项目现有代码清单为空/强制指定全量生成，违反增量修改要求/强制要求生成测试代码，违反优先开发原则]",
+  "reason": "[具体拒绝原因，如：未提供需求ID（空）/需求ID含非法路径字符/缺失编程规范.md/项目现有代码清单为空/强制指定全量生成，违反增量修改要求/强制要求生成测试代码，违反优先开发原则]",
   "required_items": "[缺失的必传项列表，如：current_requirement_id、.docs/overview/编程规范.md、项目现有代码清单]"
 }
+```
 
 
 ## 四、核心依据优先级（按优先级自上而下执行，避免规则冲突）

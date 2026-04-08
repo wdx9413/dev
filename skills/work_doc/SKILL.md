@@ -9,7 +9,7 @@ description: 技术方案设计。Design complete technical solution based on PR
 ## 二、输入要求
 
 ### 必传项（无则拒绝执行）
-- `current_requirement_id`：当前需求ID（用于定位技术方案存储路径），若未提供，必须提示用户输入，直至获取有效ID后方可继续执行；生成技术方案时，若 `.docs/records/${current_requirement_id}` 文件夹不存在，则自动新增该文件夹，确保产出物可正常存储。
+- `current_requirement_id`：当前需求ID（**推荐示例**：`REQ-YYYYMMDD-XXX`；**允许自定义**，须为合法单层目录名）。用于定位技术方案存储路径；若未提供（空），必须提示用户输入直至获取有效值；若 `.docs/records/${current_requirement_id}` 不存在则自动创建。
 - `.docs/overview/技术全景图.md`：项目技术全景图，用于参考整体架构、技术选型等核心信息，确保方案与项目整体架构兼容。
 - `.docs/overview/产品全景图.md`：项目产品全景图，用于参考业务背景、模块关联，辅助技术方案贴合业务需求，明确方案的业务适配边界。
 - `.docs/overview/接口文档.md`：项目接口全量文档，用于接口定义模块的参考与复用，确保方案接口设计符合项目统一标准。

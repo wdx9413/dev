@@ -9,7 +9,7 @@ description: 测试用例文档生成。Generate complete test case specificatio
 
 ## 二、输入要求（无则拒绝执行）
 ### 必传项（缺失任一触发拒绝执行）
-1. current_requirement_id：当前需求唯一标识，格式为数字/字母组合，示例：REQ-20260310-001
+1. current_requirement_id：当前需求唯一标识。**推荐示例**：`REQ-YYYYMMDD-XXX`（如 `REQ-20260310-001`）；**允许自定义**，须与 `.docs/records/<id>/` 实际目录名一致，且为合法单层目录名（非空，不含 `/`、`\`、`..` 等）
 2. 测试用例模板：测试用例生成专用模板，引用路径为 `ref://skill/templates/测试用例模板.md`，需严格遵循模板结构、章节标题及格式
 3. 编程规划文档：新增功能设计核心依据，路径为 `.docs/records/${current_requirement_id}/编程规划.md`
 4. 技术方案文档：新增功能技术依据，路径为 `.docs/records/${current_requirement_id}/技术方案.md`
@@ -19,7 +19,7 @@ description: 测试用例文档生成。Generate complete test case specificatio
 ### 可选项
 git_diff_params：Git Diff 扫描范围参数，默认值为 ["HEAD^", "HEAD"]，支持以下格式：
 - 按时间：["--since=2026-03-10"]
-- 按分支：["feature/REQ20260310001", "master"]
+- 按分支：["feature/REQ-20260310-001", "master"]
 - 按提交：["commit_id1", "commit_id2"]
 
 ## 三、拒绝执行规则
@@ -37,7 +37,7 @@ git_diff_params：Git Diff 扫描范围参数，默认值为 ["HEAD^", "HEAD"]�
   "code": "400",
   "msg": "拒绝执行测试用例文档生成",
   "reason": "[具体拒绝原因，如：project_root非Git仓库根目录/Git Diff扫描无新增业务代码且无新增设计点/强制要求生成测试代码]",
-  "required_items": ["缺失的必传项列表，如：current_requirement_id、.docs/records/REQ20260310001/编程规划.md"]
+  "required_items": ["缺失的必传项列表，如：current_requirement_id、.docs/records/REQ-20260310-001/编程规划.md"]
 }
 ```
 
@@ -100,5 +100,4 @@ cd ${project_root} && git diff ${git_diff_params} --no-renames --diff-filter=AM
 2. 设计覆盖报告：格式严格匹配测试用例模板.md 中“设计覆盖校验报告”模块的要求，包含设计点清单、代码匹配状态、用例覆盖状态；
 3. 漏测清单：格式严格匹配测试用例模板.md 中“漏测项清单”模块的要求，分“设计未落地”“无设计代码”“用例未覆盖”三类列出；
 4. Git Diff 扫描结果：以模板指定的“代码扫描结果”格式输出，包含文件路径、行号、方法名、变更类型、对应设计点（如有）等必填字段。
-```
 

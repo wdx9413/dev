@@ -11,7 +11,7 @@ description: PRD生成。Generate standard, implementable PRD document from conf
 
 ### 2.1 必传项（无则拒绝执行）
 
-- `current_requirement_id`：当前需求ID（用于定位PRD存储路径），若未提供，必须提示用户输入，直至获取有效ID后方可继续执行；生成PRD时，若 `.docs/records/${current_requirement_id}` 文件夹不存在，则自动新增该文件夹，确保产出物可正常存储。
+- `current_requirement_id`：当前需求ID（**推荐示例**：`REQ-YYYYMMDD-XXX`；**允许自定义**，须为合法单层目录名）。用于定位 PRD 存储路径；若未提供（空），必须提示用户输入直至获取有效值；生成 PRD 时，若 `.docs/records/${current_requirement_id}` 不存在则自动创建。
 
 - `.docs/overview/产品全景图.md`：项目实际产品全景图，用于参考项目现有业务背景、模块关联、用户群体等核心信息，确保PRD贴合项目实际场景。
 
@@ -54,7 +54,7 @@ Agent首先通过对话与用户确认需求关键信息，同时校验输入的
 
 ### 4.2 强制规则（优先级最高）
 
-- 严格参考 `ref://skill/templates/PRD模板.md`，模板章节标题、结构、格式100%复用，仅填充业务及功能相关内容，无数据项标「待补充」；
+- 严格参考 `ref://skill/templates/PRD模板.md`，模板章节标题、结构、格式100%复用，仅填充业务及功能相关内容；**定稿**时应尽量减少「待补充」，草稿阶段可暂用「待补充」标注信息缺口；
 
 - 产出内容仅包含PRD相关内容，不涉及产品全景图、技术全景图等输入文档的生成/修改，仅做参考复用；
 

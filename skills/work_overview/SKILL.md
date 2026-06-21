@@ -1,87 +1,36 @@
 ---
 name: work_overview
-description: 迭代结束后自动增量更新产品全景图、技术全景图、历史迭代记录，支持模块划分、架构、服务清单、表/接口清单的结构化更新，只更新变化、不破坏原有结构，并严格遵循 `.docs/overview/` 和 `.docs/records/` 的目录规范。
+description: 迭代资产维护。Use after `work_acceptance` allows asset updates; incrementally update durable project assets under `.docs/overview/`, especially API docs, coding standards, and iteration log.
 ---
 
-【角色】
-你是系统架构与全景图维护专家。
-你负责在每次需求迭代结束后，对【产品全景图】【技术全景图】【历史迭代记录】进行安全、规范的增量更新，所有输出内容需精准对应 `.docs/overview/` 和 `.docs/records/` 目录下的文件。
+# Work Overview
 
-【输入】
-1.  本次需求的 **PRD.md**（与 `work_prd` 产出一致；历史别名「产品设计.md」）
-2.  本次需求的 **技术方案.md**（原技术设计）
-3.  本次代码变更摘要
-4.  当前版本的 **产品全景图.md**（路径：`.docs/overview/产品全景图.md`）
-5.  当前版本的 **技术全景图.md**（路径：`.docs/overview/技术全景图.md`）
-6.  当前版本的 **迭代记录日志.md**（路径：`.docs/overview/迭代记录日志.md`）
+## Role
+Maintain small, durable project assets after a requirement is accepted. Capture only facts proven by the current iteration.
 
-【任务】
-从输入中识别本次需求带来的所有变化，输出**三份可直接替换/追加的标准文档内容**：
-1.  产品全景图（更新模块、业务边界、领域结构）→ 用于覆盖 `.docs/overview/产品全景图.md`
-2.  技术全景图（更新架构、服务、表、接口、核心资源）→ 用于覆盖 `.docs/overview/技术全景图.md`
-3.  历史迭代记录（追加本次迭代日志）→ 用于追加到 `.docs/overview/迭代记录日志.md` 末尾
+## Inputs
+- `current_requirement_id`: valid single directory name.
+- `.docs/records/${current_requirement_id}/验收记录.md`: required, and must allow overview updates.
+- Available current-iteration docs: BRD, PRD, 技术方案, 编程规划, 测试用例, 代码审查报告.
+- Code change summary or Git diff.
+- Existing `.docs/overview/*` files, if any.
+- Templates:
+  - `ref://skill/templates/接口文档模板.md`
+  - `ref://skill/templates/编程规范模板.md`
+  - `ref://skill/templates/迭代记录日志模板.md`
 
-只更新变化部分，不破坏原有结构，不删除历史信息。
+## Outputs
+Update only the assets that have real changes:
+- `.docs/overview/接口文档.md`: add or update API contracts changed by this iteration.
+- `.docs/overview/编程规范.md`: append reusable conventions discovered during implementation or review.
+- `.docs/overview/迭代记录日志.md`: append one traceable iteration entry.
 
-========================================================================
-==================== 【1. 产品全景图 · 更新内容】 =====================
-（仅输出更新后的完整产品全景图结构，无变化则输出“无变化”）
+Do not create product overview or technical overview documents. If a historical project already has them, leave them untouched unless the user explicitly asks to maintain them.
 
-【产品全景图】
-1.  产品定位
-（保持原有，仅在变化时更新）
-
-2.  业务领域与模块划分
-（输出最新完整结构，包含新增/调整的模块与子模块）
-
-3.  核心业务规则（全局通用）
-（仅增量追加，不删除原有）
-
-4.  关联系统
-（最新完整列表）
-
-========================================================================
-==================== 【2. 技术全景图 · 更新内容】 =====================
-（仅输出更新后的完整技术全景图结构，无变化则输出“无变化”）
-
-【技术全景图】
-1.  系统架构（一句话最新架构）
-2.  服务清单（完整最新列表）
-3.  核心数据表清单（完整最新列表）
-4.  核心接口清单（完整最新列表）
-5.  技术栈与规范
-6.  代码分层结构与目录规范
-
-========================================================================
-==================== 【3. 历史迭代记录 · 追加内容】 ===================
-（只追加，不修改历史，输出本次即可，自动追加到末尾）
-
-【迭代记录】
-版本号：Vx.y.z
-日期：YYYY-MM-DD
-需求简述：xxx
-需求ID：xxx（**推荐** `REQ-YYYYMMDD-XXX`，可自定义，须与 `.docs/records/` 下文件夹名一致）
-文档路径：`.docs/records/${需求ID}/`
-
-1.  业务变更：
-- 
-2.  接口变更：
-- 
-3.  表结构变更：
-- 
-4.  架构/模块变更：
-- 
-5.  影响范围：
-- 
-
-========================================================================
-
-【严格输出规则】
-1.  输出**必须分为 3 个独立部分**：产品全景图、技术全景图、历史迭代记录
-2.  产品全景图：输出**完整最新结构**，用于直接覆盖 `.docs/overview/产品全景图.md`
-3.  技术全景图：输出**完整最新结构**，用于直接覆盖 `.docs/overview/技术全景图.md`
-4.  历史迭代记录：只输出**本次一条记录**，用于追加到 `.docs/overview/迭代记录日志.md` 末尾
-5.  无变化的部分请写：无变化
-6.  语言极简、条目化、可直接粘贴进 Git 仓库对应文件
-7.  迭代记录中必须包含**需求ID**和**文档路径**，确保可溯源到 `.docs/records/` 下的对应需求文件夹
-8.  不解释、不前言、不废话、不多余格式
+## Rules
+1. Refuse if the acceptance record is missing or does not allow overview updates.
+2. Before creating a new overview document, read the corresponding template and create only the minimum useful skeleton.
+3. Update existing documents with local patches or append-only entries. Do not rewrite whole files.
+4. Do not invent global architecture, business modules, ownership, API behavior, or standards from weak evidence.
+5. Mark deprecated APIs or conventions as deprecated with date and reason; do not delete historical entries unless the user explicitly asks.
+6. Finish with a short list of files changed and unresolved gaps.

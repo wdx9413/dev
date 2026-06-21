@@ -1,6 +1,6 @@
 ---
 name: work_prd
-description: PRD生成。Generate standard, implementable PRD document from confirmed requirements, including background, goals, functions, process, acceptance criteria.
+description: PRD生成。Generate a standard, implementable PRD from a confirmed BRD or sufficiently clarified requirement. Use after `work_brd` has produced `.docs/records/<id>/BRD.md`, or when the user already provides clear business scope, goals, users, and acceptance direction.
 ---
 
 ## 一、角色定位
@@ -13,14 +13,11 @@ description: PRD生成。Generate standard, implementable PRD document from conf
 
 - `current_requirement_id`：当前需求ID（**推荐示例**：`REQ-YYYYMMDD-XXX`；**允许自定义**，须为合法单层目录名）。用于定位 PRD 存储路径；若未提供（空），必须提示用户输入直至获取有效值；生成 PRD 时，若 `.docs/records/${current_requirement_id}` 不存在则自动创建。
 
-- `.docs/overview/产品全景图.md`：项目实际产品全景图，用于参考项目现有业务背景、模块关联、用户群体等核心信息，确保PRD贴合项目实际场景。
-
 - `ref://skill/templates/PRD模板.md`：PRD生成专用模板，必须严格遵循该模板结构、章节标题及格式撰写，确保PRD标准化。
 
 ### 2.2 可选项
 
-- `.docs/records/${current_requirement_id}/BRD.md`：当前需求对应的BRD文档（业务需求文档），有则优先参考其中的业务战略、核心目标、价值主张，确保PRD与BRD高度对齐，无业务偏差；无则基于必传项梳理业务背景与目标。
-
+- `.docs/records/${current_requirement_id}/BRD.md`：当前需求对应的业务需求文档。强烈推荐由 `work_brd` 生成；若缺失但用户已提供清晰业务范围、目标用户、业务规则和验收方向，可继续生成 PRD。若需求仍模糊，应建议先执行 `work_brd`。
 
 ## 三、核心工作流程（Agent执行，固定不可修改）
 
@@ -28,7 +25,7 @@ description: PRD生成。Generate standard, implementable PRD document from conf
 
 ### 3.1 第一步：收集确认需求（前置必做）
 
-Agent首先通过对话与用户确认需求关键信息，同时校验输入的BRD文档（如有）信息完整性、会话上下文信息充分性，确保PRD各核心模块所需信息完整；若BRD信息不足、会话上下文信息缺失或关键信息遗漏，均需主动追问用户，直至用户主动标识当前PRD已补充完毕。需确认及校验的关键信息包括：
+Agent首先校验 BRD 或用户输入是否足以进入 PRD。若需求仍处于模糊探索阶段，应建议先使用 `work_brd`；若只缺少少量 PRD 细节，可以在本 Skill 内追问。需确认及校验的关键信息包括：
 
 - 产品/功能名称：需生成PRD的具体产品或功能（明确PRD核心对象）；
 
@@ -44,7 +41,7 @@ Agent首先通过对话与用户确认需求关键信息，同时校验输入的
 
 ### 3.2 第二步：按固定结构生成PRD（核心执行）
 
-严格参考 `ref://skill/templates/PRD模板.md`，按模板固定结构填充7大核心模块内容，确保内容简洁、可执行、可测试、无冗余，不额外参考其他模板。
+严格参考 `ref://skill/templates/PRD模板.md`，按模板结构填充内容，确保内容简洁、可执行、可测试、无冗余。
 
 ## 四、输出要求（强制约束）
 
@@ -54,17 +51,17 @@ Agent首先通过对话与用户确认需求关键信息，同时校验输入的
 
 ### 4.2 强制规则（优先级最高）
 
-- 严格参考 `ref://skill/templates/PRD模板.md`，模板章节标题、结构、格式100%复用，仅填充业务及功能相关内容；**定稿**时应尽量减少「待补充」，草稿阶段可暂用「待补充」标注信息缺口；
+- 产出前读取 `ref://skill/templates/PRD模板.md`，沿用模板的核心章节；**定稿**时应尽量减少「待确认」，草稿阶段可标注信息缺口；
 
-- 产出内容仅包含PRD相关内容，不涉及产品全景图、技术全景图等输入文档的生成/修改，仅做参考复用；
+- 产出内容仅包含 PRD 相关内容，不生成或修改 `.docs/overview/*`；
 
 - 参考输入文档时，仅提取PRD所需核心信息（业务背景、目标、接口、字段等），不冗余复制输入文档内容；
 
-- 输出格式为纯Markdown，无多余前言、解释、备注，可直接粘贴至Git仓库对应路径，无需人工调整；
+- 输出格式为纯 Markdown，并写入 `.docs/records/${current_requirement_id}/PRD.md`；
 
-- 若输入文档中存在信息冲突（如接口定义、业务目标不一致），优先参考BRD（如有）及 `.docs/overview/产品全景图.md`，并在PRD中标注冲突处理说明；
+- 若输入文档中存在信息冲突（如业务目标、范围边界不一致），优先参考 BRD 与用户最新确认内容，并在 PRD 中标注冲突处理说明；
 
-- PRD内容需贴合Agent对话交互场景，可根据用户需求灵活调整各模块详略，但7大核心模块不可缺失、顺序不可调整；
+- PRD 内容可根据需求复杂度调整详略，但必须保留模板中的核心信息：目标、用户/场景、范围、功能、验收、风险；
 
 - 所有内容需可落地、可测试，避免空泛表述，确保干系人（研发、测试、运营等）可直接参考执行。
 

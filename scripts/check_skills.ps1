@@ -10,8 +10,31 @@ function Add-Failure([string]$Message) {
 }
 
 $skillsDir = Join-Path $Root "skills"
+$referencesDir = Join-Path $Root "references"
 if (-not (Test-Path -LiteralPath $skillsDir)) {
   throw "skills directory not found: $skillsDir"
+}
+
+# Paths the package ships itself. A skill that names one of these must find it.
+$packagedPrefixes = @("references/", "scripts/", "hooks/", "docs/design/")
+
+function Test-PackagedReference([string]$Reference) {
+  foreach ($prefix in $packagedPrefixes) {
+    if ($Reference.StartsWith($prefix)) { return $true }
+  }
+  return $false
+}
+
+function Test-References([string]$Relative, [string]$Content) {
+  $matches = [regex]::Matches($Content, '(?<![\w./-])((?:references|scripts|hooks|docs)/[A-Za-z0-9_./-]+\.(?:md|mjs|json|yaml|yml))')
+  foreach ($match in $matches) {
+    $reference = $match.Groups[1].Value
+    if (-not (Test-PackagedReference $reference)) { continue }
+    $target = Join-Path $Root $reference
+    if (-not (Test-Path -LiteralPath $target)) {
+      Add-Failure "$Relative references a packaged file that does not exist: $reference"
+    }
+  }
 }
 
 $skillFiles = Get-ChildItem -LiteralPath $skillsDir -Recurse -Filter "SKILL.md"
@@ -29,6 +52,11 @@ foreach ($file in $skillFiles) {
     Add-Failure "$relative missing description"
   }
 
+  $skillName = Split-Path -Leaf (Split-Path -Parent $file.FullName)
+  if ($content -notmatch "(?m)^name:\s*$([regex]::Escape($skillName))\s*$") {
+    Add-Failure "$relative frontmatter name must match its directory: $skillName"
+  }
+
   $skillDir = Split-Path -Parent $file.FullName
   $templateRefs = [regex]::Matches($content, 'ref://skill/templates/([^`\s]+)')
   foreach ($match in $templateRefs) {
@@ -42,9 +70,19 @@ foreach ($file in $skillFiles) {
     }
   }
 
-  $isDocSkill = $relative -match "work_(brd|prd|doc|dev_plan|test_plan|cr|overview|acceptance)\\SKILL\.md$"
-  if ($isDocSkill -and $templateRefs.Count -eq 0) {
-    Add-Failure "$relative produces documents but has no ref://skill/templates reference"
+  Test-References $relative $content
+}
+
+$referenceFiles = Get-ChildItem -LiteralPath $referencesDir -Filter "*.md" -ErrorAction SilentlyContinue
+foreach ($file in $referenceFiles) {
+  $content = Get-Content -LiteralPath $file.FullName -Encoding utf8 -Raw
+  $relative = Resolve-Path -LiteralPath $file.FullName -Relative
+  Test-References $relative $content
+  foreach ($match in [regex]::Matches($content, '\.\./(docs/[A-Za-z0-9_./-]+\.md)')) {
+    $path = $match.Groups[1].Value
+    if (-not (Test-Path -LiteralPath (Join-Path $Root $path))) {
+      Add-Failure "$relative references a packaged file that does not exist: $path"
+    }
   }
 }
 
@@ -54,7 +92,10 @@ if (Test-Path -LiteralPath (Join-Path $skillsDir "work_init")) {
 
 $agentsDir = Join-Path $Root "agents"
 if (Test-Path -LiteralPath $agentsDir) {
-  foreach ($agentFile in Get-ChildItem -LiteralPath $agentsDir -Recurse -File -Include "AGENT.yaml", "AGENT.yml") {
+  # -Include with -LiteralPath matches every file under a directory, so the
+  # deprecated names are compared one by one instead.
+  foreach ($agentFile in Get-ChildItem -LiteralPath $agentsDir -Recurse -File) {
+    if ($agentFile.Name -notin @("AGENT.yaml", "AGENT.yml")) { continue }
     $relative = Resolve-Path -LiteralPath $agentFile.FullName -Relative
     Add-Failure "$relative is deprecated; use AGENTS.md or platform-specific thin adapters"
   }
@@ -99,7 +140,11 @@ foreach ($file in Get-ChildItem -LiteralPath $skillsDir -Recurse -File -Include 
   }
 }
 
-$staleNames = @("workd_prd", "work-dev_code")
+$staleNames = @(
+  "workd_prd", "work-dev_code",
+  "work_brd", "work_prd", "work_doc", "work_dev_plan", "work_dev_code",
+  "work_test_plan", "work_test_code", "work_cr", "work_acceptance", "work_overview"
+)
 $scanFiles = @()
 $scanFiles += Get-ChildItem -LiteralPath $Root -File -Filter "*.md"
 $scanFiles += Get-ChildItem -LiteralPath $skillsDir -Recurse -File -Filter "*.md"
@@ -121,4 +166,4 @@ if ($failures.Count -gt 0) {
   exit 1
 }
 
-Write-Host "Skill checks passed. Checked $($skillFiles.Count) skills and $($templateFiles.Count) templates." -ForegroundColor Green
+Write-Host "Skill checks passed. Checked $($skillFiles.Count) skills, $($templateFiles.Count) templates and $($referenceFiles.Count) references." -ForegroundColor Green

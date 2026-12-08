@@ -1,5 +1,5 @@
 param(
-  [string[]]$Editors = @("cursor", "trae"),
+  [string[]]$Editors = @("cursor", "trae", "codex"),
   [string]$HomeDir = $HOME
 )
 
@@ -20,6 +20,30 @@ function Test-IsReparsePoint {
   return $null -ne $item -and (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0)
 }
 
+function Link-SkillInto {
+  param(
+    [string]$TargetDir
+  )
+
+  # The target already holds skills of its own (Codex keeps a system folder and
+  # whatever the user installed). Replacing that directory would delete them, so
+  # each skill is linked in separately instead.
+  Get-ChildItem -LiteralPath $SkillsDir -Directory | ForEach-Object {
+    $target = Join-Path $TargetDir $_.Name
+    if (Test-Path -LiteralPath $target) {
+      Write-Host "skip: $target exists (kept)"
+      return
+    }
+    try {
+      New-Item -ItemType Junction -Path $target -Target $_.FullName | Out-Null
+      Write-Host "junction: $target -> $($_.FullName)"
+    } catch {
+      New-Item -ItemType SymbolicLink -Path $target -Target $_.FullName | Out-Null
+      Write-Host "linked: $target -> $($_.FullName)"
+    }
+  }
+}
+
 function Link-Skills {
   param(
     [string]$EditorName
@@ -36,8 +60,7 @@ function Link-Skills {
     if (Test-IsReparsePoint -Path $target) {
       Remove-Item -LiteralPath $target -Force
     } else {
-      Write-Host "skip: $target exists and is not a symlink/junction"
-      Write-Host "      rename or remove it manually, then run this script again"
+      Link-SkillInto -TargetDir $target
       return
     }
   }
